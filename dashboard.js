@@ -1,4 +1,6 @@
+
 console.log("Dashboard JS connected!");
+
 const DASHBOARD_URL = "https://wrzpgsnkyjrlfaknaccb.supabase.co";
 const DASHBOARD_KEY = "sb_publishable_uwFo7biaoNTWhRivRvlgOg_jynjpRzY";
 
@@ -6,22 +8,8 @@ const dashboardClient = window.supabase.createClient(
     DASHBOARD_URL,
     DASHBOARD_KEY
 );
-async function checkAdminLogin() {
-    const { data } = await dashboardClient.auth.getSession();
-
-    if (!data.session) {
-        window.location.href = "login.html";
-        return false;
-    }
-
-    return true;
-}
 
 async function loadStudents() {
-    const isAdmin = await checkAdminLogin();
-
-if (!isAdmin) return;
-    console.log("Loading function started!");
     const studentList = document.getElementById("studentList");
 
     studentList.innerHTML =
@@ -79,6 +67,14 @@ if (!isAdmin) return;
 }
 
 async function deleteStudent(studentId) {
+    const { data } = await dashboardClient.auth.getSession();
+
+    if (!data.session) {
+        alert("Please login as Admin to delete students.");
+        window.location.href = "login.html";
+        return;
+    }
+
     const confirmDelete = confirm(
         "Are you sure you want to delete this student?"
     );
@@ -99,5 +95,5 @@ async function deleteStudent(studentId) {
     alert("Student deleted successfully!");
     loadStudents();
 }
-loadStudents();
 
+loadStudents();
